@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add 10 Credits</title>
+  <style>
+    body {
+      background: #000;
+      color: #00ff88;
+      font-family: sans-serif;
+      text-align: center;
+      margin-top: 100px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Adding 10 credits...</h1>
+
+  <script>
+    const validPages = ['add10.html', 'add20.html', 'add30.html'];
+    const page = window.location.pathname.split('/').pop();
+
+    if (validPages.includes(page)) {
+      const logs = JSON.parse(localStorage.getItem('creditLogs')) || [];
+      logs.push({
+        page: page,
+        time: new Date().toLocaleString(),
+        agent: navigator.userAgent
+      });
+      localStorage.setItem('creditLogs', JSON.stringify(logs));
+    }
+
+    let credits = parseInt(localStorage.getItem('credits')) || 0;
+    if (page === 'add10.html') credits += 10;
+    if (page === 'add20.html') credits += 20;
+    if (page === 'add30.html') credits += 30;
+    localStorage.setItem('credits', credits);
+
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 2000);
+  </script>
+</body>
+</html>

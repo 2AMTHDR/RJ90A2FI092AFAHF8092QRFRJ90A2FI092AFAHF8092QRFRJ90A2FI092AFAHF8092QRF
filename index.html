@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VersefiyGG - UEFN Chat Assistant</title>
+  <style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #0d0d0d;
+  color: white;
+}
+
+/* Header styles */
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #000;
+  padding: 15px 30px;
+  border-bottom: 2px solid #00ff88;
+  box-shadow: 0 0 15px #00ff88;
+  position: sticky;
+  top: 20px;
+  z-index: 100;
+  border-radius: 25px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.logo {
+  font-size: 1.5rem;
+  color: #00ff88;
+  font-weight: bold;
+  text-shadow: 0 0 8px #00ff88;
+}
+
+.nav-links a {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #fff;
+  font-weight: bold;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: #00ff88;
+}
+
+.beta-warning {
+  max-width: 500px;
+  margin: 0 auto 20px auto;  /* bottom margin to separate from text */
+  background: linear-gradient(135deg, #00ff88, #00cc6a);
+  color: #004d21;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 204, 106, 0.5);
+  font-size: 1.1rem;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+
+/* Admin button styles */
+.admin-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #00ff88;
+  border: none;
+  color: #000;
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.admin-btn:hover {
+  background: #00cc6a;
+}
+
+/* Main content container */
+.home-container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+#chatbotSection {
+  margin-top: 60px;
+}
+
+.chatbox {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 20px;
+  background: #2a2a2a;
+  border-radius: 10px;
+}
+
+#creditsContainer {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #0f0;
+  font-weight: bold;
+}
+
+.messages {
+  height: 400px;
+  overflow-y: auto;
+  border: 1px solid #444;
+  padding: 10px;
+  border-radius: 5px;
+  background: #000;
+  white-space: pre-wrap;
+}
+
+.input-area {
+  margin-top: 10px;
+  display: flex;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 10px;
+  border-radius: 5px 0 0 5px;
+  border: none;
+  outline: none;
+}
+
+button.send-btn {
+  padding: 10px 20px;
+  border: none;
+  background: rgb(43, 228, 18);
+  color: rgb(0, 0, 0);
+  border-radius: 0 5px 5px 0;
+  cursor: pointer;
+}
+
+.quick-questions {
+  margin: 15px 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.quick-questions button {
+  background-color: #00ff40;
+  border: none;
+  padding: 10px 15px;
+  color: #000;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+  </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo">THDR Maps AI</div>
+        <nav class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="faq.html">FAQ</a>
+          <a href="payment.html">Buy Credits</a>
+        </nav>
+      </header>
+      
+      <!-- Admin Button -->
+      <button class="admin-btn" onclick="unlockAdmin()">🔒 Admin</button>
+      
+      <div class="home-container">
+        <div class="beta-warning">⚠️ This UEFN Chat Assistant is currently in BETA. Features may change.</div>
+
+  <div id="chatbotSection">
+    <div class="chatbox">
+      <div id="creditsContainer">Credits: <span id="creditsCount">0</span></div>
+      <div class="messages" id="chat"></div>
+      <div class="input-area">
+        <input type="text" id="userInput" placeholder="Ask about UEFN..." />
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+      </div>
+      <div class="quick-questions">
+        <button onclick="askQuickQuestion('What is UEFN?')">What is UEFN?</button>
+        <button onclick="askQuickQuestion('How to publish my map?')">How to publish?</button>
+        <button onclick="askQuickQuestion('What is Verse scripting?')">What is Verse?</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let credits = parseInt(localStorage.getItem('credits')) || 0;
+    document.getElementById('creditsCount').innerText = credits;
+
+    function updateCreditsDisplay() {
+      document.getElementById('creditsCount').innerText = credits;
+    }
+
+    function disableChatInput(disabled) {
+      document.getElementById('userInput').disabled = disabled;
+      document.querySelector('.send-btn').disabled = disabled;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      let userMessage = input.value.trim();
+      if (!userMessage || credits <= 0) return;
+
+      credits--;
+      localStorage.setItem('credits', credits);
+      updateCreditsDisplay();
+      if (credits <= 0) disableChatInput(true);
+
+      addMessage("user", userMessage);
+      input.value = "";
+
+      setTimeout(() => {
+        addMessage("bot", "Here's a reply about UEFN or Verse...");
+      }, 500);
+    }
+
+    function addMessage(sender, text) {
+      const chat = document.getElementById('chat');
+      const msg = document.createElement('div');
+      msg.className = `message ${sender}`;
+      msg.innerText = text;
+      chat.appendChild(msg);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function askQuickQuestion(q) {
+      document.getElementById('userInput').value = q;
+      sendMessage();
+    }
+
+    function unlockAdmin() {
+      const pass = prompt("Enter admin password:");
+      if (pass === "8426admin") {
+        window.location.href = "admin.html";
+      } else {
+        alert("Wrong password.");
+      }
+    }
+
+    if (credits <= 0) disableChatInput(true);
+  </script>
+</body>
+</html>

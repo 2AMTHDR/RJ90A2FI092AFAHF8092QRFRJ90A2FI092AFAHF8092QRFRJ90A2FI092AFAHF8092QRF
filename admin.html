@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f0f0f;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 900px;
+      background: #1a1a1a;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,255,136,0.5);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      color: #00ff88;
+      margin: 0;
+    }
+
+    .nav-buttons a {
+      background: #00ff88;
+      color: #000;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-left: 8px;
+      transition: background 0.2s;
+    }
+
+    .nav-buttons a:hover {
+      background: #00cc6a;
+    }
+
+    main {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 900px;
+      background: #1c1c1c;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,255,136,0.3);
+    }
+
+    h2 {
+      color: #00ff88;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    #logs {
+      background: #000;
+      padding: 10px;
+      border-radius: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      border: 1px solid #00ff88;
+    }
+
+    .log-entry {
+      padding: 5px;
+      border-bottom: 1px solid rgba(0,255,136,0.2);
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      color: #888;
+      font-size: 0.75rem;
+    }
+
+    .no-logs {
+      text-align: center;
+      color: #888;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔒 Admin Dashboard</h1>
+    <div class="nav-buttons">
+      <a href="index.html">Home</a>
+      <a href="payment.html">Payment</a>
+      <a href="faq.html">FAQ</a>
+      <a href="add10.html">+10</a>
+      <a href="add20.html">+20</a>
+      <a href="add30.html">+30</a>
+    </div>
+  </header>
+
+  <main>
+    <h2>📜 Credit Logs</h2>
+    <div id="logs">
+      <div class="no-logs">Loading logs...</div>
+    </div>
+  </main>
+
+  <script>
+    const logs = JSON.parse(localStorage.getItem('creditLogs')) || [];
+    const logContainer = document.getElementById('logs');
+    logContainer.innerHTML = "";
+
+    if (logs.length === 0) {
+      logContainer.innerHTML = '<div class="no-logs">No logs yet.</div>';
+    } else {
+      logs.forEach(log => {
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `
+          <strong>${log.page}</strong> — <span class="log-time">${log.time}</span><br>
+          <small>${log.agent}</small>
+        `;
+        logContainer.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
